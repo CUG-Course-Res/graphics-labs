@@ -12,6 +12,17 @@ build/%: src/%.cpp $(wildcard src/*.hpp) Makefile
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@ $(GL)
 run: build/harbor
 	./build/harbor
+check: build/verify
+	./build/verify
+check-window: build/harbor
+	./build/harbor --test-window
+	python3 docs/light_check.py
+evidence: build/harbor
+	@mkdir -p docs/report/assets
+	@for item in early:.65 sweep:4.8 port:9.6; do \
+		n=$${item%:*}; t=$${item#*:}; \
+		./build/harbor --time $$t --capture build/$$n.ppm && \
+		sips -s format png build/$$n.ppm --out docs/report/assets/$$n.png || exit 1; done
 clean:
 	rm -rf build
-.PHONY: all run clean
+.PHONY: all run clean check evidence

@@ -1,0 +1,6 @@
+./build/harbor --test-window
+PASS window clock, pause/resume, seek, replay, live resize 540x760, exit callback
+python3 docs/light_check.py
+t=3.2 tip (500,323) off=(143, 147, 150) on=(203, 192, 171)
+t=4.8 cabin (627,317) off=(184, 176, 152) on=(255, 233, 180)
+t=4.8 hull (624,335) off=(32, 84, 98) on=(155, 174, 142)

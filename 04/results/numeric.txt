@@ -1,0 +1,21 @@
+PASS Bezier endpoints
+first cubic midpoint (-1.825000, -2.950000)
+PASS hand midpoint
+PASS initial tangent
+PASS C1 join
+PASS strict increasing distance table and inverse bounds
+L512=18.8261123 L8192=18.8261198 clearance_lower=0.10324
+PASS reference length and conservative hull clearance
+[6,7] mean speed 2.05911
+PASS braking
+[7,8] mean speed 1.47079
+PASS braking
+[8,9] mean speed 0.88247
+PASS braking
+[9,10] mean speed 0.29416
+PASS braking
+PASS stationary after arrival
+t=0.65 P=(-6.4776, -2.9455) heading=-3.78 deg
+t=3.20 P=(-0.4861, -2.8238) heading=7.11 deg
+t=4.80 P=(2.9977, -1.6031) heading=52.93 deg
+t=9.60 P=(3.3419, 5.0786) heading=152.39 deg
