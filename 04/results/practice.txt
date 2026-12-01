@@ -1,0 +1,13 @@
+clang++ -DGL_SILENCE_DEPRECATION -Wno-deprecated-declarations -std=c++17 -O2 -Wall -Wextra -Wpedantic src/material.cpp -o build/material -framework OpenGL -framework GLUT
+clang++ -DGL_SILENCE_DEPRECATION -Wno-deprecated-declarations -std=c++17 -O2 -Wall -Wextra -Wpedantic src/evaluator.cpp -o build/evaluator -framework OpenGL -framework GLUT
+curves
+Hermite vs Bezier max error 7.49e-16
+PASS display and comparison
+depth
+depth on/off red=229/31
+PASS display and comparison
+material
+texture red=59/237; blended red=152
+PASS display and comparison
+evaluator
+PASS display and comparison

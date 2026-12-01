@@ -6,7 +6,8 @@ GL := -framework OpenGL -framework GLUT
 else
 GL := -lglut -lGLU -lGL
 endif
-all: build/harbor
+PRACTICES := curves depth material evaluator
+all: build/harbor $(addprefix build/,$(PRACTICES))
 build/%: src/%.cpp $(wildcard src/*.hpp) Makefile
 	@mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@ $(GL)
@@ -25,4 +26,8 @@ evidence: build/harbor
 		sips -s format png build/$$n.ppm --out docs/report/assets/$$n.png || exit 1; done
 clean:
 	rm -rf build
+practice-check: $(addprefix build/,$(PRACTICES))
+	@for n in $(PRACTICES); do echo $$n; ./build/$$n --check || exit 1; done
+$(PRACTICES): %: build/%
+	./build/$@
 .PHONY: all run clean check evidence
