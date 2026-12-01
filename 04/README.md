@@ -1,10 +1,16 @@
-# 过堤灯
+# 计算机图形学第四次作业
 
-从项目主目录执行 `make -C project/04 run`。无需操作，船约十秒绕堤入港，停留、淡出后循环。最值得看的是 3.2 秒堤端先亮，到 4.8 秒暖光扫过船舷的转场。
+在第四次作业目录（`project/04/`）中打开终端，执行：
+
+```sh
+make run
+```
+
+下文所有命令均在该目录下运行。动画启动后自动播放：船约十秒绕堤入港，停留、淡出后循环。3.2 秒时堤端先亮，4.8 秒时暖光扫过船舷。
 
 ## 运行
 
-下列命令在 `project/04` 内执行。已测试 macOS 26.6.2、arm64、Apple Clang 21、C++17、系统 OpenGL/GLUT。报告用 XeLaTeX、ctex 与 Times New Roman，打包用 Python 3 标准库。运行图形程序需要图形登录会话。
+已测试 macOS 26.6.2、arm64、Apple Clang 21、C++17、系统 OpenGL/GLUT。报告用 XeLaTeX、ctex 与 Times New Roman，打包用 Python 3 标准库。运行图形程序需要图形登录会话。
 
 | 命令 | 内容及操作 |
 |---|---|
