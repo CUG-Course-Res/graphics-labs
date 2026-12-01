@@ -28,3 +28,16 @@ make -C src/part4-task/01-sutherland-hodgman run
 8. [docs/report/report.tex](docs/report/report.tex) 是报告源码；[docs/report/report.pdf](docs/report/report.pdf) 是编译结果；[docs/report/assets/](docs/report/assets/) 保存校徽、题图和真实运行图。
 9. [docs/results/](docs/results/) 保存测试与运行证据；[docs/results/t615-numeric.txt](docs/results/t615-numeric.txt) 是正式题测试输出；[docs/results/clip-trace.txt](docs/results/clip-trace.txt) 记录逐边裁剪；[docs/results/report-review.md](docs/results/report-review.md) 记录报告检查；[docs/results/package-validation.txt](docs/results/package-validation.txt) 记录解压复现。
 10. [Makefile](Makefile) 提供项目级构建、验证、截图、报告和打包入口；[docs/package.py](docs/package.py) 负责打包与解压复现；[.gitignore](.gitignore) 排除构建产物、缓存、私密配置及可再生成的提交文件。
+
+## 演示命令
+
+从 02 目录执行，每行可单独运行。
+
+| 命令 | 内容 |
+|---|---|
+| `make -C src/part4-task/01-sutherland-hodgman run` | **正式题兼练习 3：多边形逐边裁剪。** 按 `1` 至 `4` 依次查看左、下、右、上四轮的输入与输出，按 `0` 对照原图和最终结果。 |
+| `make -C src/part4-task/01-sutherland-hodgman trace` | 在终端查看正式题每条边的内外判定、交点和输出顶点，不打开窗口。 |
+| `make -C src/part3-practice/01-transform run` | 练习 1：按空格切换二维平移、缩放、旋转、对称、错切等变换。 |
+| `make -C src/part3-practice/02-line-polyline run` | 练习 2：按 `1`、`2`、`3` 对比编码、中点细分和 Liang-Barsky 折线裁剪；按 `4` 查看点裁剪。 |
+| `make -C src/part3-practice/03-weiler-atherton run` | 练习 4：按空格切换 Weiler-Atherton 裁剪样例，观察裁剪后分离的区域。 |
+| `make -C src/part3-practice/04-opengl-observation run` | 练习 5 对照：按 `v` 切换视区，观察同一图形的显示位置。 |
