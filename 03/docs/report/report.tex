@@ -1,0 +1,128 @@
+\documentclass[a4paper,12pt,UTF8,fontset=fandol]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,listings,xcolor,float}
+\usepackage[hidelinks]{hyperref}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\linespread{1.22}
+\setlength{\emergencystretch}{2em}
+\ctexset{section={format=\Large\heiti\raggedright}}
+\lstset{language=C++,basicstyle=\fontsize{9}{11}\selectfont\ttfamily,
+ columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
+ numbers=left,numberstyle=\tiny\color{gray},numbersep=8pt,xleftmargin=5mm,
+ keywordstyle=\color{blue!45!black},commentstyle=\color{black!65}}
+\begin{document}
+\pagestyle{plain}\hypersetup{pageanchor=false}
+\begin{titlepage}\centering
+\vspace*{1cm}\includegraphics[width=3.7cm]{assets/cug-emblem.png}\par
+\bigskip{\heiti\zihao{2}中国地质大学（武汉）\par}
+\bigskip{\heiti\zihao{1}计算机图形学实验报告\par}
+\vfill{\heiti\zihao{3}实验三\quad 三维变换与观察\par}
+\medskip{\zihao{4}空间四面体的三视图（T7.7）\par}
+\vspace{1.5cm}
+\begin{tabular}{rl}姓名：&孙泽龙\\[3mm]学号：&20241003223\\[3mm]班级：&191242\end{tabular}
+\vfill\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}\tableofcontents\clearpage\pagenumbering{arabic}
+\section{实验目的}
+教材第七章 T7.7 要求编程输出同一空间四面体的三视图，平移量取 1。本实验要解决的问题是：只给出四个空间点，怎样确定三幅图中每一条线的位置？为此先用正投影确定各视图保留的尺寸，再把三个投影面展开到同一张图上，最后用空间棱的方向和投影点之间的对应关系校核输出。
+\section{实验原理}
+\subsection{从题图确定顶点与棱}
+按图~\ref{input} 的坐标，$A(2,0,0)$、$B(2,1,0)$、$C(0,1,0)$ 同在 $z=0$ 平面，构成底面；$D(1,1,1)$ 比底面高一个单位。模型因此由底面三条棱 $AB,BC,CA$ 和通向顶点的三条棱 $AD,BD,CD$ 组成。题图的虚线是从题图所取方向观察时的画法，不改变端点的连接关系。另标出的 $P(2,-2,2)$ 不属于四面体；题目要求正投影，不以 $P$ 为透视中心。
+\begin{figure}[H]\centering
+\includegraphics[width=.60\linewidth]{assets/t7-7.png}
+\caption{作业原文中的空间四面体}\label{input}
+\end{figure}
+\subsection{先从空间关系预测图形}
+$\overrightarrow{AB}=(0,1,0)$ 平行于主视投影线，因此沿 $y$ 方向看时，A、B 必须重合。类似地，$\overrightarrow{BC}=(-2,0,0)$ 平行于侧视投影线，所以侧视图不可能出现一条有长度的 BC。俯视时则不同：四个点的 $(x,y)$ 两两不同，不能把任何两个点合并。这些判断不依赖矩阵实现，可以用来检查程序是否选对了投影面。
+\clearpage
+\subsection{投影、展开与单位平移}
+主视图 $V$ 落在 $xOz$ 面，沿 $y$ 方向投影，只保留 $x,z$。俯视图 $H$ 先落在 $xOy$ 面，再绕与主视面相交的 $x$ 轴向下展开：$x$ 不动，正的深度 $y$ 映到下方。侧视图 $W$ 先落在 $yOz$ 面，再绕 $z$ 轴展开：高度 $z$ 不动，正的深度 $y$ 映到主视图右侧。按讲义约定，展开平面的横轴正向朝左、纵轴正向朝上，故向右和向下展开时，都要对深度取负号。
+
+记 $(u,v)=(x',z')$ 为展开坐标，$g=1$ 为展开方向的平移量。俯视图向下移 $g$，侧视图向右移 $g$，主视图不移，得
+\[
+ V(x,y,z)=(x,z),\quad H(x,y,z)=(x,-y-g),\quad
+ W(x,y,z)=(-y-g,z).
+\]
+其中 $g$ 只决定视图之间的间距，不改变同一视图内两点之差。若把它理解为先给所有空间顶点加 $(1,1,1)$，则连主视图中的原点投影 $C_V=(0,0)$ 都会移位，与讲义的主视变换不符。
+
+\subsection{把三个映射写成矩阵}
+程序把顶点写成齐次行向量 $p=[x\ y\ z\ 1]$，计算 $pM=[u\ 0\ v\ 1]$。矩阵第一列决定横坐标，第三列决定纵坐标，最后一行提供常量平移。因此三个矩阵可直接从上面的坐标式写出：
+\[
+ \small M_V=\begin{bmatrix}1&0&0&0\\0&0&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix},\quad
+ M_H=\begin{bmatrix}1&0&0&0\\0&0&-1&0\\0&0&0&0\\0&0&-g&1\end{bmatrix},\quad
+ M_W=\begin{bmatrix}0&0&0&0\\-1&0&0&0\\0&0&1&0\\-g&0&0&1\end{bmatrix}.
+\]
+以棱 AD 为例。取俯视矩阵，两个端点分别得到
+\[
+ [2\ 0\ 0\ 1]M_H=[2\ 0\ {-1}\ 1],\qquad
+ [1\ 1\ 1\ 1]M_H=[1\ 0\ {-2}\ 1].
+\]
+所以 $A_H=(2,-1)$，$D_H=(1,-2)$。而 $B_H=(2,-2)$、$C_H=(0,-2)$，恰有 $D_H=(B_H+C_H)/2$。这不是说空间中的 D 在 BC 上，而是从上方看，D 的高度被舍去，投影与 BC 的中点重合。因而俯视图的外轮廓是三角形 ABC，内部还应有线段 $A_HD_H$。
+\clearpage
+\section{实验步骤及源码}
+\subsection{从空间顶点到二维线段}
+在 \texttt{src/geometry.hpp} 中，\texttt{tetra} 按 A、B、C、D 顺序保存四个顶点，\texttt{edges} 保存六对下标。例如 $(0,3)$ 表示 AD，而不是某一幅图上预先画好的一段线。切换视图只改变投影矩阵，不改变模型或连线表。
+
+\texttt{projection} 根据视图选取矩阵，\texttt{applyMatrix} 对矩阵的每一列与输入点作乘加。显示程序对四个原始顶点分别做三次投影；主视结果不会作为俯视的输入，否则已经丢失的 $y$ 无法恢复。每个视图都得到一组仍按 A 到 D 编号的二维点，可以用同一张棱表连接。以上计算在 C++ 中完成，不调用 OpenGL 的三维投影功能替代。
+
+\subsection{从展开坐标到窗口}
+通常屏幕横坐标向右增大，而本题的 $u$ 向左增大，所以 \texttt{display} 将 $(u,v)$ 转成 $(-u,v)$ 后才交给 OpenGL。例如 $D_W=(-2,1)$ 在窗口中位于原点右方两个单位、上方一个单位。数值输出保留 $(-2,1)$，并不为了与屏幕方向一致而修改计算结果。
+
+程序按六条原始棱逐一画线，以二维坐标为键另建点名表。A、B 在主视图中落入同一项，标为 A/B，但原模型仍保留两个顶点。因此合并点名不会误删其他视图中的 AB。本题输入、矩阵系数和结果均为可精确表示的小整数，直接比较坐标即可；对含任意角旋转的浮点模型，不能据此假定数学上重合的点必然逐位相等。
+
+\subsection{运行与取证}
+正式程序使用 C++17，在 Apple Silicon 上用 Apple Clang 21 编译并链接系统 OpenGL、GLUT。在工程根目录执行以下命令，可分别得到数值、测试结果和图形：
+\begin{lstlisting}[language=bash,numbers=none]
+make trace
+make check
+make run
+\end{lstlisting}
+窗口中按 \texttt{l} 切换点名，按 \texttt{q} 或 Esc 退出。\texttt{make evidence} 在真实窗口交换缓冲区前读取像素，再按图像文件的行序写出。图~\ref{out} 是这一流程得到的结果，不是根据表格重新绘制的示意图。附录直接引用此次构建使用的源文件。
+\clearpage
+\section{实验结果及分析}
+\subsection{逐点核对与跨视图检验}
+\begin{table}[h]\centering
+\caption{四个顶点的输入及三个视图的展开坐标}\label{coords}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}\toprule
+顶点&空间坐标&主视 $(u,v)$&俯视 $(u,v)$&侧视 $(u,v)$\\\midrule
+A & $(2,0,0)$ & $(2,0)$ & $(2,-1)$ & $(-1,0)$\\
+B & $(2,1,0)$ & $(2,0)$ & $(2,-2)$ & $(-2,0)$\\
+C & $(0,1,0)$ & $(0,0)$ & $(0,-2)$ & $(-2,0)$\\
+D & $(1,1,1)$ & $(1,1)$ & $(1,-2)$ & $(-2,1)$\\\bottomrule
+\end{tabular*}\end{table}
+
+表~\ref{coords} 与 \texttt{results/coordinates.txt} 中的十二组输出一致。测试程序使用独立列出的期望值，不以同一投影函数生成答案；比较的还是完整齐次坐标，因此也检查了被压到平面上的分量为 0、齐次分量为 1。另取 $(-2,3,1)$ 做零间距俯视测试，得到 $(-2,-3)$，说明取消间距后，深度方向仍须翻转。
+
+还可从不同视图取回空间坐标进行交叉检查。同一点应满足 $u_V=u_H=x$、$v_V=v_W=z$、$-v_H-1=-u_W-1=y$。例如 C 在主视图落到原点，看不出深度；俯视纵坐标为 $-2$，侧视横坐标也是 $-2$，分别还原出 $y=1$。这比仅凭三个三角形的外形判断更有用：若把两幅展开图中的间距同时错取为 2，轮廓仍相同，但用规定的单位间距便无法还原输入坐标。
+
+\subsection{三幅图怎样对应六条棱}
+在主视图中，A/B、C、D 构成三角形。由于 A 与 B 重合，AC 与 BC 画在同一段上，AD 与 BD 也画在同一段上。侧视图中重合的是 B/C，相应地 AB 与 AC、DB 与 DC 各自重叠。两幅图都只有三条不同的非零线段，却不是程序只画了三条空间棱。
+
+俯视图保留四个不同的点。图~\ref{out} 左下角可沿底边依次读到 B、D、C，外侧的整条 BC 与 BD、DC 的投影重叠。A 到 D 的线段清楚可见，与前面的中点手算相符。本实验输出的是全部六条棱的线框投影，没有把题图中的虚实线样式直接沿用到三幅图。
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=.98\linewidth]{assets/views.png}
+\caption{运行程序读取的 OpenGL 帧缓冲（$900\times680$），非桌面截图}\label{out}
+\end{figure}
+\subsection{窗口比例与结果边界}
+在 $900\times680$ 和 $540\times800$ 两种实际窗口中，程序令每个世界坐标单位占用 $\min(w/6,h/4.8)$ 个像素，横纵共用这一比例。前者约为 $141.67$ 像素，后者为 $90$ 像素。窄窗口会在上下留白，而不会把三角形纵向拉长。运行记录中，两次非白像素的包围框分别为 $(59,29,832,647)$ 和 $(22,197,513,595)$，均在窗口内部；统计范围包括坐标轴、点名和图形。
+
+像素未触边只能说明这两种尺寸下内容未被窗口边缘截断，不能单独说明公式正确。本题的判断由两部分共同支持：坐标表验证每个点落在哪里，实际画面验证这些点是否按六条空间棱连接，并按讲义方向展开。
+\clearpage\appendix
+\section{正式程序与构建}
+以下清单直接读取工程文件。共享矩阵文件仅列出本题使用的部分。
+\subsection*{数据、矩阵与投影}
+\lstinputlisting[lastline=24]{../../src/geometry.hpp}
+\subsection*{编译环境与正式程序构建规则}
+\lstinputlisting[language=make,lastline=9]{../../Makefile}
+\lstinputlisting[language=make,firstline=14,lastline=17,firstnumber=14]{../../Makefile}
+\clearpage
+\subsection*{三视图绘制}
+\lstinputlisting[lastline=40]{../../src/tetra.cpp}
+\clearpage
+\subsection*{窗口、交互与坐标输出}
+\lstinputlisting[firstline=41,firstnumber=41]{../../src/tetra.cpp}
+\clearpage
+\subsection*{共享窗口依赖：点名与帧缓冲输出}
+\lstinputlisting{../../src/window.hpp}
+读取双缓冲窗口交换前的后缓冲。OpenGL 从左下角开始读行，而图像文件从顶行开始存储，因此写出时反转行序；这一步不改变点的几何坐标。
+\end{document}

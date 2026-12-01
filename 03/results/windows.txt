@@ -1,0 +1,11 @@
+views: (900, 680), nonwhite bounds (59, 29, 832, 647)
+tall: (540, 800), nonwhite bounds (22, 197, 513, 595)
+cube0: (600, 500), nonwhite bounds (169, 135, 425, 396)
+cube1: (600, 500), nonwhite bounds (132, 125, 433, 396)
+view0: (960, 954), nonwhite bounds (315, 211, 949, 608)
+view2: (960, 954), nonwhite bounds (315, 155, 911, 608)
+model0: (960, 954), nonwhite bounds (258, 408, 729, 699)
+model2: (960, 954), nonwhite bounds (337, 408, 711, 708)
+cube0 != cube1: changed pixels detected
+view0 != view2: changed pixels detected
+model0 != model2: changed pixels detected
