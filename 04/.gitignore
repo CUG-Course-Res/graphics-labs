@@ -1,0 +1,14 @@
+/build/
+/submission/
+*.o
+*.exe
+.DS_Store
+.vscode/
+.idea/
+.env*
+*.pem
+*.key
+.venv/
+__pycache__/
+*.swp
+*~
