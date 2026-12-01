@@ -18,14 +18,13 @@ make -C src/part4-task/01-sutherland-hodgman run
 
 以下路径均相对于本 project/02 目录。
 
-1. docs/assignment/实验2 二维图形变换与观察.docx 保存老师的原始要求和题图。
-2. src/part4-task/01-sutherland-hodgman/main.cpp 是正式程序入口，负责阶段选择、键盘响应和左右对照显示；src/part4-task/01-sutherland-hodgman/Makefile 提供构建、运行、测试及逐边过程输出入口。
-3. src/common/polygon_clip.hpp 实现逐边裁剪、交点计算、顶点去重及每轮输入输出记录。
-4. src/common/geometry.hpp 保存点、多边形和矩形定义、几何辅助函数及本题输入；src/common/ui.hpp 负责 OpenGL 窗口、图形、顶点表和帧缓冲读取；src/common/program.mk 保存公共构建规则。
-5. src/verification/main.cpp 保存独立数值验证，正式程序目录的测试入口只运行多边形分组；src/verification/Makefile 负责构建验证程序。
-6. src/part3-practice/01-transform/、src/part3-practice/02-line-polyline/、src/part3-practice/03-weiler-atherton/、src/part3-practice/04-opengl-observation/ 分别保存配套练习，不纳入正式报告。
-7. docs/derivation.md 保存交点推导和逐轮顶点表；docs/acceptance.md 对照原文记录实现、验证和待确认状态；docs/environment.md 说明环境与兼容调整；docs/manual-check.md 保存人工验收步骤。
-8. docs/report/report.tex 是正式报告源码，直接引用实际程序文件；docs/report/report.pdf 是编译结果；docs/report/assets/ 保存校徽、原始题图和四轮真实运行图。
-9. docs/results/README.md 索引测试与运行证据；docs/results/t615-numeric.txt 保存正式题的多边形测试输出；docs/results/clip-trace.txt 保存逐边分类和顶点输出；docs/results/report-review.md 保存报告检查记录；docs/results/package-validation.txt 保存解压复现记录。
-10. Makefile 提供项目级构建、验证、截图、报告和打包入口；docs/package.py 负责打包、校验和解压复现；.gitignore 排除构建产物、缓存、私密配置及可再生成的提交文件。
-11. submission/191242-20241003223-孙泽龙.pdf 和 submission/191242-20241003223-孙泽龙.zip 是提交文件。ZIP 包含源码、构建文件、原始要求、说明、报告源文件及图片；README 修改后，已有 ZIP 不会自动同步。
+1. [docs/assignment/实验2 二维图形变换与观察.docx](<docs/assignment/实验2 二维图形变换与观察.docx>) 保存老师的原始要求和题图。
+2. [src/part4-task/01-sutherland-hodgman/main.cpp](src/part4-task/01-sutherland-hodgman/main.cpp) 是正式程序入口，负责阶段选择、键盘响应和左右对照显示；[src/part4-task/01-sutherland-hodgman/Makefile](src/part4-task/01-sutherland-hodgman/Makefile) 提供构建、运行、测试及逐边过程输出入口。
+3. [src/common/polygon_clip.hpp](src/common/polygon_clip.hpp) 实现逐边裁剪、交点计算、顶点去重及每轮输入输出记录。
+4. [src/common/geometry.hpp](src/common/geometry.hpp) 保存几何定义和本题输入；[src/common/ui.hpp](src/common/ui.hpp) 负责窗口、图形、顶点表和帧缓冲读取；[src/common/program.mk](src/common/program.mk) 保存公共构建规则。
+5. [src/verification/main.cpp](src/verification/main.cpp) 保存独立数值验证，正式程序目录的测试入口只运行多边形分组；[src/verification/Makefile](src/verification/Makefile) 负责构建验证程序。
+6. [src/part3-practice/01-transform/](src/part3-practice/01-transform/)、[src/part3-practice/02-line-polyline/](src/part3-practice/02-line-polyline/)、[src/part3-practice/03-weiler-atherton/](src/part3-practice/03-weiler-atherton/)、[src/part3-practice/04-opengl-observation/](src/part3-practice/04-opengl-observation/) 保存配套练习，不纳入正式报告。
+7. [docs/derivation.md](docs/derivation.md) 保存推导和顶点表；[docs/acceptance.md](docs/acceptance.md) 记录验收状态；[docs/environment.md](docs/environment.md) 说明环境与兼容调整；[docs/manual-check.md](docs/manual-check.md) 保存人工验收步骤。
+8. [docs/report/report.tex](docs/report/report.tex) 是报告源码；[docs/report/report.pdf](docs/report/report.pdf) 是编译结果；[docs/report/assets/](docs/report/assets/) 保存校徽、题图和真实运行图。
+9. [docs/results/](docs/results/) 保存测试与运行证据；[docs/results/t615-numeric.txt](docs/results/t615-numeric.txt) 是正式题测试输出；[docs/results/clip-trace.txt](docs/results/clip-trace.txt) 记录逐边裁剪；[docs/results/report-review.md](docs/results/report-review.md) 记录报告检查；[docs/results/package-validation.txt](docs/results/package-validation.txt) 记录解压复现。
+10. [Makefile](Makefile) 提供项目级构建、验证、截图、报告和打包入口；[docs/package.py](docs/package.py) 负责打包与解压复现；[.gitignore](.gitignore) 排除构建产物、缓存、私密配置及可再生成的提交文件。
