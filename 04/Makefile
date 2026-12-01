@@ -31,3 +31,13 @@ practice-check: $(addprefix build/,$(PRACTICES))
 $(PRACTICES): %: build/%
 	./build/$@
 .PHONY: all run clean check evidence
+report:
+	@mkdir -p build/report
+	@cd docs/report && for pass in 1 2 3; do \
+		xelatex -halt-on-error -interaction=batchmode -output-directory=../../build/report report.tex || exit 1; done
+	cp build/report/report.pdf docs/report/report.pdf
+package: report
+	python3 docs/package.py
+verify-package:
+	python3 docs/package.py --verify
+.PHONY: report package verify-package practice-check check-window $(PRACTICES)

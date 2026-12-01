@@ -1,0 +1,90 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,listings,xcolor,hyperref}
+\hypersetup{hidelinks,pdfauthor={孙泽龙},pdftitle={过堤灯}}
+\setmainfont{Times New Roman}
+\pagestyle{plain}
+\linespread{1.22}
+\lstset{language=C++,basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,
+showstringspaces=false,numbers=left,numberstyle=\tiny\color{gray},xleftmargin=2em}
+\ctexset{section={format=\heiti\Large\raggedright},subsection={format=\heiti\large\raggedright}}
+\newcommand{\still}[3]{\begin{figure}[ht!]\centering
+\includegraphics[width=.82\linewidth]{assets/#1.png}
+\caption{#2（默认机位，窗口帧缓冲导出）}\label{#3}\end{figure}}
+\begin{document}
+\begin{titlepage}\centering\thispagestyle{empty}
+\vspace*{.6cm}\includegraphics[width=3.6cm]{assets/cug-emblem.png}\par
+\vspace{.5cm}{\heiti\zihao{2}中国地质大学（武汉）\par}
+\vspace{.8cm}{\heiti\zihao{1}计算机图形学实验报告\par}
+\vfill{\heiti\zihao{2}过堤灯\par}
+\vspace{.45cm}{\zihao{3}基于 Bezier 航线与旋转灯光的\\三维夜航进港动画\par}
+\vspace{1.5cm}\begin{tabular}{rl}
+姓名：&孙泽龙\\[.35cm]学号：&20241003223\\[.35cm]班级：&191242
+\end{tabular}\vfill\end{titlepage}
+\pagenumbering{roman}\tableofcontents\clearpage\pagenumbering{arabic}
+\section{从堤后出现}
+本次实验自选三维动画《过堤灯》。希望观众先发现堤后几扇暖窗，随后看清船头绕过堤端，最后从船与两盏码头灯的位置关系判断它已经进港。船体变大只能说明它靠近相机，不能单独说明它进了港。因此全程不切换镜头，防波堤与两盏灯始终充当参照物。
+
+\still{early}{0.65 秒：暖窗和桅杆先露出，前景堤墙挡住下部船壳}{fig:early}
+相机位于港内 $(1,6,20)$，看向 $(0,1.3,0)$，以 $y$ 为竖直轴。图~\ref{fig:early} 中船在堤外，窗子却高于堤顶的视线；这来自船、堤与相机的空间关系，不是把船身的一部分设为透明。先画水面，再画不透明物体，每一帧重新清空深度缓冲。窗光不随灯塔熄灭，因此在第一次转弯前就能辨认出船。
+
+时间来自单调时钟，不以绘制次数累计。船在第 10 秒到达终点，短暂停留后画面淡出。12 秒回到起点时首先显示同一底色，再淡入外海，因而不需要在可见画面中让船倒航。
+\clearpage
+\section{让转弯和减速分别可控}
+把航线放在水平面 $(x,z)$ 上，每段用四个控制点描述。船的位置取曲线点，船头取该点的切线，而不是另编一组随时间改变的角度。令 $u\in[0,1]$，$v=1-u$，则
+\[
+ B(u)=v^3P_0+3v^2uP_1+3vu^2P_2+u^3P_3 .
+\]
+将相邻控制点之差记作 $D_i=P_{i+1}-P_i$，则切线为
+$B'(u)=3(v^2D_0+2vuD_1+u^2D_2)$。航向取
+$\operatorname{atan2}(B'_z,B'_x)$，再按 OpenGL 绕 $y$ 轴的正方向转换符号。
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXXXX@{}}\toprule
+航段&$P_0$&$P_1$&$P_2$&$P_3$\\\midrule
+堤外&$(-8,-2.8)$&$(-5,-3.2)$&$(1.8,-3.2)$&$(3,-1.6)$\\
+进港&$(3,-1.6)$&$(4.2,0)$&$(5.7,3.9)$&$(3.3,5.1)$\\\bottomrule
+\end{tabularx}\end{center}
+第一段末点就是第二段起点，两边的一阶导数均为 $(3.6,4.8)$。第一段中点用控制点按 $1:3:3:1$ 加权再除以 8，得到 $(-1.825,-2.95)$，与程序一致。为检查船首和舷侧不会蹭到堤端，用半径 1.58 的圆包住整船，用半径 0.66 的胶囊包住堤段。每段取 8192 个等参数区间，测得中心线最小间距，再减去两包围半径和 0.003 的采样余量，仍余 0.10324。余量足够，因为每步位移不超过 $3\max_i\|D_i\|/8192<0.003$。
+
+控制点间距不均，均匀增加 $u$ 不代表匀速。每段以 512 个弦长建立累计路程表，按所需路程二分查找并线性插值反求参数。总长 $L=18.8261123$，改用每段 8192 个区间得到 18.8261198。两者相差约 $7.5\times10^{-6}$ 个场景单位。
+
+令 $t$ 为截断至 $[0,10]$ 的秒数，$b=\max(0,t-6)$，设计路程为
+$s(t)=L(t-b^2/8)/8$。前六秒速度为 $L/8$，随后线性减至零。第 6 至 10 秒四个一秒区间的平均速度依次为 2.05911、1.47079、0.88247 和 0.29416，单位为场景单位每秒。末段减速因此可以独立于航线形状检验。
+\clearpage
+\section{扫光与入港}
+灯塔与船没有各自独立的播放时钟。对同一时刻 $t$，先确定船的位置与航向，再将塔灯的水平角设为 $\theta=0.04-0.16(t-3.2)$ 弧度。灯位为 $(-3.8,3.85,-0.08)$，轴向取 $(\cos\theta,-0.53,\sin\theta)$ 的单位向量。这样，3.2 秒时灯扫到堤端，4.8 秒时已绕出堤端的船进入亮区。
+
+\still{sweep}{4.80 秒：船已越过堤端，舷侧和驾驶舱外壁同时受光}{fig:sweep}
+对每个受光面块取代表点，令 $d$ 为从灯到该点的单位方向，$a$ 为光轴，$n$ 为代表法向。把 $a\cdot d$ 从半锥角 $18^\circ$ 的边界到中心线性映射至 $[0,1]$，得权重 $w$。暖光增量为
+\[
+ (0.56,0.41,0.20)\,w\,[0.32+0.68\max(0,-n\cdot d)] .
+\]
+程序把这一增量加到面块材质上，背景照明另算。它是分块近似，不是逐像素光照或真实海雾散射。最后才画同轴的半透明光锥，保留深度测试但不写深度，避免它遮掉船身。图~\ref{fig:sweep} 中最亮的是舱壁，而不是整片水面。
+\clearpage
+\still{port}{9.60 秒：船在两盏码头灯之间减速，塔光已转向外海}{fig:port}
+图~\ref{fig:port} 中，船相对左侧堤端的位置、两盏灯分列船体左右以及船头转向画面左侧，共同表明它已进入港池。与图~\ref{fig:sweep} 相比，此时舱壁不再受扫光，暖窗却仍然亮着。
+
+为区分材质受光与透明叠色，关闭可见光锥，保持相机、时刻和取样像素不变，只切换表面受光。下表为默认 $1000\times620$ 窗口导出图中的 RGB 字节，像素从左上角起算。
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXll@{}}\toprule
+时刻与位置&像素&关闭受光&开启受光\\\midrule
+3.2 秒，堤端&(500,323)&143,147,150&203,192,171\\
+4.8 秒，舱壁&(627,317)&184,176,152&255,233,180\\
+4.8 秒，船壳&(624,335)&32,84,98&155,174,142\\\bottomrule
+\end{tabularx}\end{center}
+即使光锥不参与合成，三处表面仍有可测的亮度变化。结果支持“堤端先亮、船随后受光”的编排，而不能据此断言每个像素都满足真实光度关系。程序另在实际 GLUT 窗口中测试了暂停、继续、定位、重播、动态改为竖屏及退出回调；关键帧为帧缓冲记录，不是桌面截图。
+\clearpage
+\appendix\section{实现摘录}
+\linespread{1.0}\selectfont
+\lstset{basicstyle=\fontsize{9}{10.5}\selectfont\ttfamily}
+下列片段在编译报告时直接从正式程序读取。完整实现和构建文件随提交包提供。
+\subsection{曲线与弧长反查}
+\lstinputlisting[firstline=11,lastline=40]{../../src/route.hpp}
+\subsection{距离计划与船头方向}
+\lstinputlisting[firstline=42,lastline=55]{../../src/route.hpp}
+\clearpage
+\subsection{表面受光与播放时钟}
+\lstinputlisting[firstline=15,lastline=26]{../../src/harbor.cpp}
+\subsection{共享窗口依赖与编译入口}
+\lstinputlisting{../../src/gl.hpp}
+\lstinputlisting[language=make,firstline=1,lastline=15]{../../Makefile}
+\end{document}
